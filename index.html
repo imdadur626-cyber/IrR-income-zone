@@ -1,0 +1,744 @@
+<!doctype html>
+<<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I R income zone - Firebase + Monetag</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script> 
+
+    <script src='//libtl.com/sdk.js' data-zone='10069141' data-sdk='show_10069141'></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <script>
+        // আপনার দেওয়া Firebase Configuration
+        const firebaseConfig = {
+          // আপনার দেওয়া Firebase Key এবং অন্যান্য তথ্য অপরিবর্তিত রাখা হয়েছে
+          apiKey: "AIzaSyAyJEqtbZ0ZyT437lAgWYE2jCereFlUKHA",
+          authDomain: "i-r-income-bot.firebaseapp.com",
+          databaseURL: "https://i-r-income-bot-default-rtdb.firebaseio.com",
+          projectId: "i-r-income-bot",
+          storageBucket: "i-r-income-bot.firebasestorage.app",
+          messagingSenderId: "1009019135327",
+          appId: "1:1009019135327:web:71e2fdbb8e9f276f4a42ea"
+        };
+        
+        // Firebase ইনিশিয়ালাইজেশন
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* I R income zone - Orange/Blue Theme Colors */
+        :root {
+            --primary-blue: #007bff;
+            --dark-background: #101524;
+            --card-background: #1e2437;
+            --accent-orange: #ff8c00;
+            --text-color: #ffffff;
+            --input-bg: #2c344a;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--dark-background); 
+            color: var(--text-color); 
+        }
+        .app-bg-gradient {
+            background: linear-gradient(135deg, #007bff, #00c6ff);
+        }
+        .card-bg { 
+            background-color: var(--card-background); 
+        }
+        .btn-blue { 
+            background: linear-gradient(to right, #007bff, #00c6ff); 
+            transition: all 0.2s; 
+        }
+        .btn-blue:active { 
+            transform: scale(0.98); 
+        }
+        .bottom-nav a.active { 
+            color: var(--accent-orange); 
+        }
+        .top-profile-bg {
+            background: linear-gradient(135deg, #007bff, #00c6ff);
+            height: 250px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-top: 20px;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+        .profile-initial-circle {
+            width: 80px;
+            height: 80px;
+            background-color: var(--accent-orange);
+            color: var(--dark-background); 
+            font-size: 3rem;
+            font-weight: 700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            border: 3px solid white; 
+        }
+        ::-webkit-scrollbar { display: none; }
+        .main-content { min-height: calc(100vh - 56px); }
+        .input-field { background-color: var(--input-bg); border: 1px solid #444; color: white; }
+        .min-h-screen-minus-header {
+             min-height: calc(100vh - 50px);
+        }
+        .btn-claimed {
+            background-color: #3f475a;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+    </style>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="max-w-md mx-auto">
+    
+    <header class="flex items-center justify-between p-3 bg-transparent absolute w-full max-w-md z-20">
+        <button onclick="/* Back Button Logic */" class="text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+        <div class="flex items-center space-x-2 text-white text-lg font-bold">
+             <span role="img" aria-label="orange">I R income zone...</span>
+        </div>
+        <div class="flex items-center space-x-2 text-white">
+            <span class="text-xs">98</span>
+            <i data-lucide="battery-full" class="w-6 h-6"></i>
+        </div>
+    </header>
+
+    <div id="app-container" class="min-h-screen flex flex-col">
+        
+        <div id="top-section" class="top-profile-bg text-center text-white">
+            <div class="profile-initial-circle" id="profile-initial">I</div>
+            <p class="text-xl font-bold mt-2" id="profile-username">@iRincomeZone_BotUser</p>
+            <p class="text-gray-200 mt-1">Main Balance: <span class="font-bold" id="current-balance">0.00 TK</span></p>
+        </div>
+        
+        <main class="flex-grow p-4 main-content">
+            
+            <div id="home-page" class="space-y-6"> 
+                <div class="card-bg p-4 rounded-xl shadow-lg">
+                    <div class="flex items-center justify-between">
+                         <h3 class="font-semibold">Watch a Rewarded Ad</h3>
+                         <button id="watch-ad-btn" class="btn-blue text-white px-6 py-2 rounded-lg font-medium" onclick="claimReward('ad')">Watch Ad</button>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-1">Earn <span class="text-green-400">50.00 TK</span> per ad. Daily Limit: <span id="ad-limit-status">0/10</span></p>
+                </div>
+
+                <section>
+                    <h2 class="text-xl font-bold mb-4">Bonus Tasks</h2>
+                    <div class="space-y-4">
+                        <div class="card-bg p-4 rounded-xl flex items-center justify-between shadow-lg">
+                            <div class="flex items-center space-x-4">
+                                <i data-lucide="send" class="w-8 h-8 text-blue-400"></i>
+                                <div>
+                                    <h3 class="font-semibold">অফিসিয়াল চ্যানেলে যোগ দিন</h3>
+                                    <p class="text-sm text-gray-400">Get 100 bonus TK.</p>
+                                </div>
+                            </div>
+                            <button id="telegram-bonus-btn" class="btn-blue text-white px-6 py-2 rounded-lg font-medium" onclick="claimBonus('Telegram Channel', 100, 'https://t.me/iRincomeZone')">Claim Bonus</button>
+                        </div>
+                        
+                        <div class="card-bg p-4 rounded-xl flex items-center justify-between shadow-lg">
+                            <div class="flex items-center space-x-4">
+                                <i data-lucide="youtube" class="w-8 h-8 text-red-500"></i>
+                                <div>
+                                    <h3 class="font-semibold">ইউটিউব চ্যানেল সাবস্ক্রাইব করুন</h3>
+                                    <p class="text-sm text-gray-400">Get 100 bonus TK.</p>
+                                </div>
+                            </div>
+                            <button id="youtube-bonus-btn" class="btn-blue text-white px-6 py-2 rounded-lg font-medium" onclick="claimBonus('YouTube Channel', 100, 'https://www.youtube.com/@iRincomezone')">Claim Bonus</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <div id="profile-page" class="space-y-6 hidden">
+                <section>
+                    <h2 class="text-xl font-bold mb-3">Refer & Earn More!</h2>
+                    <div class="card-bg p-4 rounded-xl shadow-lg text-center space-y-3">
+                         <p class="text-sm text-gray-300">Invite friends to earn more!</p>
+                         <div class="bg-gray-800 p-3 rounded-lg text-sm text-green-400 overflow-hidden break-all">
+  						https://t.me/i_R_income_bot
+                         </div>
+                         <button id="copy-link-btn" class="w-full btn-blue text-white px-6 py-3 rounded-lg font-medium">Copy Link</button>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-bold mb-3">Request Withdraw</h2>
+                    <div class="card-bg p-4 rounded-xl shadow-lg space-y-4">
+                        <p class="text-sm text-red-400 font-semibold">
+                            Note: Minimum withdraw amount is **1500.00 TK**. Your current balance: <strong id="current-balance-withdraw">0.00 TK</strong>
+                        </p>
+                        
+                        <label class="block text-sm font-medium text-gray-400" for="user-id-display">Your Telegram Username</label>
+                        <input id="user-id-display" type="text" readonly class="w-full p-3 rounded-lg input-field text-orange-400 font-bold cursor-default" style="background-color: #1e2437; border: 1px solid #444;">
+
+                        <label class="block text-sm font-medium text-gray-400" for="withdraw-method">Method</label>
+                        <select id="withdraw-method" class="w-full p-3 rounded-lg input-field appearance-none">
+                            <option value="bKash" data-min-amount="1500">বিকাশ (Min: 1500 TK)</option> 
+                            <option value="nagad" data-min-amount="1500">নগদ (Min: 1500 TK)</option> 
+                        </select>
+                        
+                        <label class="block text-sm font-medium text-gray-400" for="account-number">Account Number/ID</label>
+                        <input id="account-number" type="text" placeholder="" class="w-full p-3 rounded-lg input-field">
+                        
+                        <label class="block text-sm font-medium text-gray-400" for="amount">Amount</label>
+                        <input id="amount" type="number" placeholder="৳ 1500.00" class="w-full p-3 rounded-lg input-field">
+                        
+                        <button id="submit-request-btn" class="w-full btn-blue text-white px-6 py-3 rounded-lg font-medium mt-4">Submit Request</button>
+                    </div>
+                </section>
+            </div>
+            
+            <div id="support-page" class="space-y-6 hidden">
+                <h2 class="text-xl font-bold text-center mb-6">Support & Channels</h2>
+                <div class="space-y-4">
+                    <div class="card-bg p-4 rounded-xl flex items-center justify-between shadow-lg">
+                        <div class="flex items-center space-x-4">
+                            <i data-lucide="message-square" class="w-8 h-8 text-orange-400"></i>
+                            <h3 class="font-semibold">সাপোর্ট</h3>
+                        </div>
+                        <button class="btn-blue text-white px-6 py-2 rounded-lg font-medium" onclick="window.open('https://t.me/imdad940', '_blank')">Visit</button>
+                        </div>
+                </div>
+            </div>
+
+            <div id="tasks-page" class="space-y-6 hidden">
+                 <h2 class="text-xl font-bold text-center">Tasks (Same as Home)</h2>
+            </div>
+            <div id="wallet-page" class="space-y-6 hidden">
+                 <h2 class="text-xl font-bold text-center">Wallet (Not shown)</h2>
+            </div>
+            
+            <div id="activation-notice-page" class="space-y-6 hidden pt-4">
+                <div class="card-bg p-6 rounded-xl shadow-2xl text-center max-w-sm mx-auto space-y-4">
+                    <p class="text-2xl mb-4 text-orange-400">
+                        <span role="img" aria-label="party">🎉✨</span> ধন্যবাদ আপনাকে উইথড্র রিকোয়েস্ট পাঠানোর জন্য! <span role="img" aria-label="sad-face">😔</span>
+                    </p>
+
+                    <div class="text-left space-y-3 text-gray-300">
+                        <p class="flex items-center">
+                            <span class="mr-2 text-orange-400">➡️</span> আমরা দেখতে পাচ্ছি আপনার অ্যাকাউন্টটি এখনো অ্যাক্টিভ করেন নাই।
+                        </p>
+                        <p class="flex items-center">
+                            <span class="mr-2 text-orange-400">➡️</span> অ্যাকাউন্ট অ্যাক্টিভ না করলে কোনো পেমেন্ট পাবেন না। <span role="img" aria-label="sad-face">😟</span>
+                        </p>
+                        <p class="flex items-center">
+                            <span class="mr-2 text-orange-400">➡️</span> পেমেন্ট পেতে দ্রুত আপনার অ্যাকাউন্ট অ্যাক্টিভ করে নিন।
+                        </p>
+                        <p class="flex items-center font-semibold mt-4 justify-center">
+                            অ্যাক্টিভ বাটনে ক্লিক করুন 👇
+                        </p>
+                    </div>
+
+                    <button onclick="navigateTo('activation-details-page')" class="w-full btn-blue text-white px-6 py-3 rounded-lg font-medium mt-6 text-lg">
+                        অ্যাকাউন্ট অ্যাক্টিভ করুন
+                    </button>
+                </div>
+            </div>
+
+            <div id="activation-details-page" class="space-y-6 hidden pt-4">
+                <div class="card-bg p-6 rounded-xl shadow-2xl text-center max-w-sm mx-auto space-y-4">
+                    <div class="flex flex-col items-center mb-6">
+                        <div class="w-20 h-20 rounded-full bg-red-600 border-4 border-white flex items-center justify-center mb-3">
+                            <span class="text-white text-3xl font-bold" id="activation-initial">I</span>
+                        </div>
+                        <p class="text-xl font-bold flex items-center text-white mt-4">
+                            <span class="text-red-500 mr-1">®</span> 
+                            <span class="text-red-500 mr-1" id="activation-username">iRincomeZone_BotUser</span> 
+                            <span role="img" aria-label="face-with-hearts">🥰</span>
+                        </p>
+                    </div>
+
+                    <h2 class="text-xl font-bold mb-4 text-orange-400">অ্যাকাউন্ট অ্যাক্টিভ করে পেমেন্ট নিন</h2>
+
+                    <p class="text-sm text-left text-gray-300">
+                        আমাদের প্ল্যাটফর্ম থেকে প্রথম পেমেন্ট নিতে হলে আপনাকে <span class="text-green-400 font-bold">১৫০ টাকা</span> দিয়ে আপনার অ্যাকাউন্টটি অ্যাক্টিভ করতে হবে।
+                    </p>
+                    <p class="text-sm text-left text-gray-300">
+                        আমাদের বিকাশ এবং নগদ পার্সোনাল নাম্বারে ১৫০ টাকা সেন্ড মানি করে নিচের ফর্মটি পূরণ করে সাবমিট করুন।
+                    </p>
+
+                    <div class="space-y-3 mt-4">
+                        <div class="card-bg p-3 rounded-lg flex items-center justify-between border border-gray-700">
+                            <span class="font-semibold text-white">বিকাশ: <span id="bkash-num">01982732702</span></span>
+                            <button onclick="copyToClipboard('bkash-num')" class="text-blue-400 hover:text-blue-300"><i data-lucide="copy" class="w-5 h-5"></i></button>
+                        </div>
+                       
+                    </div>
+                    
+                    <p class="text-sm text-gray-400 mt-4 text-left">
+                        সঠিকভাবে টাকা পাঠানো হলে, আমরা সর্বোচ্চ <span class="font-bold text-orange-400">১ ঘণ্টার মধ্যে</span> আপনার পেমেন্ট কমপ্লিট করে দিব।
+                    </p>
+
+                    <button onclick="navigateTo('payment-form-page')" class="w-full btn-blue text-white px-6 py-3 rounded-lg font-medium mt-6 text-lg">
+                        পেমেন্ট সাবমিট করুন
+                    </button>
+                </div>
+            </div>
+
+            <div id="payment-form-page" class="space-y-6 hidden pt-4">
+                <div class="card-bg p-6 rounded-xl shadow-2xl max-w-sm mx-auto space-y-6">
+                    <h2 class="text-xl font-bold text-orange-400">পেমেন্ট মাধ্যম সিলেক্ট করুন</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl flex flex-col items-center card-bg border-2 border-pink-500 cursor-pointer">
+                            <i data-lucide="credit-card" class="w-12 h-12 text-pink-500 mb-2"></i> 
+                            <span class="text-white font-semibold">বিকাশ</span>
+                        </div>
+                        <div class="p-4 rounded-xl flex flex-col items-center card-bg border-2 border-gray-700 cursor-pointer">
+                            <i data-lucide="wallet" class="w-12 h-12 text-green-500 mb-2"></i> 
+                            <span class="text-white font-semibold">নগদ</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <input type="text" id="sender-number" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন" class="w-full p-3 rounded-lg input-field">
+                        </div>
+                        
+                        <div>
+                            <input type="text" id="transaction-id" placeholder="TrxID এখানে লিখুন" class="w-full p-3 rounded-lg input-field">
+                        </div>
+                        
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-400 mb-2">পেমেন্টের স্ক্রিনশট দিন</label>
+                            <div class="w-full p-3 rounded-lg input-field flex items-center justify-center cursor-pointer hover:bg-gray-600 relative overflow-hidden">
+                                <i data-lucide="upload" class="w-5 h-5 mr-2 text-gray-400"></i>
+                                <span>ফাইল সিলেক্ট করুন</span>
+                                <input type="file" class="absolute opacity-0 w-full h-full cursor-pointer top-0 left-0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="submit-payment-btn" class="w-full btn-blue text-white px-6 py-3 rounded-lg font-medium mt-6 text-lg">
+                        সাবমিট করুন
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <nav class="bottom-nav sticky bottom-0 grid grid-cols-4 items-center text-center py-2 card-bg shadow-2xl border-t border-gray-700">
+            <a href="#" class="nav-link text-center pt-1 active" data-page="home-page">
+                <i data-lucide="home" class="mx-auto w-6 h-6"></i>
+                <span class="text-xs">Home</span>
+            </a>
+            <a href="#" class="nav-link text-center pt-1" data-page="tasks-page">
+                <i data-lucide="list-checks" class="mx-auto w-6 h-6"></i>
+                <span class="text-xs">Tasks</span>
+            </a>
+            <a href="#" class="nav-link text-center pt-1" data-page="support-page">
+                <i data-lucide="headphones" class="mx-auto w-6 h-6"></i>
+                <span class="text-xs">Support</span>
+            </a>
+            <a href="#" class="nav-link text-center pt-1" data-page="profile-page">
+                <i data-lucide="user" class="mx-auto w-6 h-6"></i>
+                <span class="text-xs">Profile</span>
+            </a>
+            </nav>
+    </div>
+
+      <script type="module">
+        
+        let CURRENT_USER_ID; 
+        let USER_REF; 
+        let TWA_USERNAME = 'iRincomeZone_BotUser';
+        let TWA_FIRST_NAME = 'User';
+        
+        // Client-side state (will be synced with Firebase on load/updates)
+        let USER_DATA = {
+            user_id: 123456789, // Default ID if TWA fails
+            user_name: TWA_USERNAME, 
+            current_balance: 0.00, 
+            referrals: 0, // রেফারেল সংখ্যা রাখা হলো, কিন্তু শর্তে ব্যবহার করা হবে না         
+            // min_referrals_required: 10, // ❌ রেফারেল শর্ত মুছে দেওয়া হয়েছে
+            telegram_claimed: false,
+            youtube_claimed: false,
+            ads_watched_today: 0
+        };
+        
+        // --- Ad Watch Limit Variables ---
+        const MAX_DAILY_ADS = 10;
+        const REWARD_PER_AD = 40.00;
+        // --------------------------------
+        
+        // ✅ উইথড্র করার জন্য শুধুমাত্র মিনিমাম অ্যামাউন্ট কনস্ট্যান্ট রাখা হলো
+        const MIN_WITHDRAW_AMOUNT = 1500.00;
+
+        /**
+         * 💡 TWA থেকে ইউজার ডেটা লোড করার ফাংশন (অপরিবর্তিত)
+         */
+        function loadTWAUserData() {
+            try {
+                // Telegram Web App object চেক করা হচ্ছে
+                if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+                    const twaUser = window.Telegram.WebApp.initDataUnsafe.user;
+                    
+                    // ইউজার আইডি সেট
+                    CURRENT_USER_ID = twaUser.id; 
+                    
+                    // ইউজারনেম সেট (না থাকলে first_name ব্যবহার করা হবে)
+                    TWA_USERNAME = twaUser.username ? twaUser.username : twaUser.first_name;
+                    TWA_FIRST_NAME = twaUser.first_name;
+
+                    // Firebase Reference সেট
+                    USER_REF = database.ref('users/' + CURRENT_USER_ID);
+
+                    // USER_DATA-এর ডিফল্ট মান আপডেট
+                    USER_DATA.user_id = CURRENT_USER_ID;
+                    USER_DATA.user_name = TWA_USERNAME;
+
+                    console.log(`TWA User Loaded: ID ${CURRENT_USER_ID}, Username: ${TWA_USERNAME}`);
+                    return true;
+                } else {
+                    // TWA ডেটা না পাওয়া গেলে
+                    CURRENT_USER_ID = 123456789;
+                    USER_REF = database.ref('users/' + CURRENT_USER_ID);
+                    console.log("Warning: Telegram WebApp data not found. Using default user data.");
+                    return false;
+                }
+            } catch (e) {
+                console.error("Error loading TWA data:", e);
+                // যদি কোনো এরর হয়, তাহলে ডিফল্ট ডেটা ব্যবহার করা হবে
+                CURRENT_USER_ID = 123456789;
+                USER_REF = database.ref('users/' + CURRENT_USER_ID);
+                return false;
+            }
+        }
+        
+        // Function to load and sync data from Firebase (অপরিবর্তিত)
+        function loadUserDataFromFirebase() {
+             // 💡 TWA ডেটা লোড করার চেষ্টা করা হচ্ছে
+             loadTWAUserData(); 
+             
+             USER_REF.once('value').then(snapshot => {
+                 if (snapshot.exists()) {
+                     const fbData = snapshot.val();
+                     // Firebase ডেটা দিয়ে লোকাল ডেটা ওভাররাইড করা হচ্ছে
+                     USER_DATA = { ...USER_DATA, ...fbData };
+                     // TWA থেকে পাওয়া ইউজারনেম নিশ্চিত করা হচ্ছে (যদি Firebase-এ ইউজারনেম স্টোর না করা হয়)
+                     USER_DATA.user_name = USER_DATA.user_name || TWA_USERNAME; 
+                 } else {
+                     // If user doesn't exist, create a new entry with TWA data
+                     USER_REF.set(USER_DATA); 
+                 }
+                 // Update the UI after loading
+                 updateUserDataDisplay(); 
+                 updateAdStatus(); 
+             }).catch(error => {
+                 console.error("Error loading user data from Firebase:", error);
+                 alert("ডাটা লোড করতে সমস্যা হচ্ছে।");
+             });
+        }
+        
+        // Function to save key data back to Firebase (অপরিবর্তিত)
+        function updateFirebaseBalance(newBalance, newAdsCount, claimedFlag = null, claimedValue = null) {
+            const updates = {
+                current_balance: newBalance,
+                ads_watched_today: newAdsCount,
+            };
+            if (claimedFlag !== null) {
+                updates[claimedFlag] = claimedValue;
+            }
+            
+            USER_REF.update(updates).then(() => {
+                console.log("Firebase data updated successfully.");
+            }).catch(error => {
+                console.error("Error updating Firebase data:", error);
+                alert("ডেটা সেভ করতে সমস্যা হয়েছে।");
+            });
+        }
+
+
+        // Function to update the Ad Status text (অপরিবর্তিত)
+        function updateAdStatus() {
+             const ads_watched_today = USER_DATA.ads_watched_today;
+             document.getElementById('ad-limit-status').textContent = `${ads_watched_today}/${MAX_DAILY_ADS}`;
+             const adButton = document.getElementById('watch-ad-btn');
+             
+             if (ads_watched_today >= MAX_DAILY_ADS) {
+                 adButton.textContent = 'Limit Reached';
+                 adButton.disabled = true;
+                 adButton.classList.remove('btn-blue');
+                 adButton.classList.add('bg-gray-600', 'cursor-not-allowed');
+             } else {
+                 adButton.textContent = 'Watch Ad';
+                 adButton.disabled = false;
+                 adButton.classList.add('btn-blue');
+                 adButton.classList.remove('bg-gray-600', 'cursor-not-allowed');
+             }
+        }
+        
+        // NEW FUNCTION: To update the state of the bonus buttons (অপরিবর্তিত)
+        function updateBonusButtonStatus() {
+             const telegramBtn = document.getElementById('telegram-bonus-btn');
+             const youtubeBtn = document.getElementById('youtube-bonus-btn');
+
+             if (USER_DATA.telegram_claimed) {
+                 telegramBtn.textContent = 'Claimed';
+                 telegramBtn.disabled = true;
+                 telegramBtn.classList.remove('btn-blue');
+                 telegramBtn.classList.add('btn-claimed');
+             } else {
+                 telegramBtn.textContent = 'Claim Bonus';
+                 telegramBtn.disabled = false;
+                 telegramBtn.classList.add('btn-blue');
+                 telegramBtn.classList.remove('btn-claimed');
+             }
+
+             if (USER_DATA.youtube_claimed) {
+                 youtubeBtn.textContent = 'Claimed';
+                 youtubeBtn.disabled = true;
+                 youtubeBtn.classList.remove('btn-blue');
+                 youtubeBtn.classList.add('btn-claimed');
+             } else {
+                 youtubeBtn.textContent = 'Claim Bonus';
+                 youtubeBtn.disabled = false;
+                 youtubeBtn.classList.add('btn-blue');
+                 youtubeBtn.classList.remove('btn-claimed');
+             }
+        }
+
+        /**
+         * 💡 ইউজারনেম এবং প্রথম অক্ষর দিয়ে ইন্টারফেস আপডেট করার ফাংশন (অপরিবর্তিত)
+         */
+        function updateUserDataDisplay() {
+            // TWA_USERNAME বা user_name ব্যবহার করা হচ্ছে
+            const userNameDisplay = USER_DATA.user_name.startsWith('@') ? USER_DATA.user_name : '@' + USER_DATA.user_name;
+            const initialForDisplay = TWA_FIRST_NAME.charAt(0).toUpperCase() || userNameDisplay.charAt(1).toUpperCase();
+
+            // 1. Update Top Profile Section
+            document.getElementById('profile-username').textContent = userNameDisplay;
+            document.getElementById('profile-initial').textContent = initialForDisplay;
+
+            // 2. Update Profile/Withdrawal Data
+            // ❌ রেফারেল ডিসপ্লে মুছে দেওয়া হলো
+            // document.getElementById('user-referrals').textContent = USER_DATA.referrals;
+            document.getElementById('current-balance').textContent = USER_DATA.current_balance.toFixed(2) + ' TK';
+            
+            // উইথড্র সেকশনের ব্যালেন্স আপডেট করা হলো
+            const withdrawBalanceElement = document.getElementById('current-balance-withdraw');
+            if(withdrawBalanceElement) {
+                withdrawBalanceElement.textContent = USER_DATA.current_balance.toFixed(2) + ' TK';
+            }
+            
+            document.getElementById('user-id-display').value = userNameDisplay; 
+
+            // 3. Update Activation Details Page 
+            document.getElementById('activation-username').textContent = USER_DATA.user_name;
+            document.getElementById('activation-initial').textContent = initialForDisplay;
+            
+            // 4. Update Bonus Button Status
+            updateBonusButtonStatus();
+        }
+
+
+        // Initialize Lucide Icons and Load Data (অপরিবর্তিত)
+        window.onload = () => {
+            lucide.createIcons();
+            // TWA ডেটা লোড করে Firebase থেকে বাকি ডেটা আনা হচ্ছে
+            loadUserDataFromFirebase(); 
+            navigateTo('home-page'); 
+        };
+
+        // Navigation Logic (অপরিবর্তিত)
+        function navigateTo(pageId) {
+            document.querySelectorAll('#app-container > main > div').forEach(p => p.classList.add('hidden'));
+            
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('.bottom-nav .nav-link').forEach(link => {
+                link.classList.remove('active', 'text-accent');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('active', 'text-accent');
+                }
+            });
+
+             const profileSection = document.getElementById('top-section');
+             const navBar = document.querySelector('.bottom-nav');
+             const isFullScreenPage = ['activation-notice-page', 'activation-details-page', 'payment-form-page'].includes(pageId);
+
+             if (isFullScreenPage) {
+                 profileSection.classList.add('hidden');
+                 navBar.classList.add('hidden');
+                 document.querySelector('.main-content').classList.remove('p-4');
+                 document.querySelector('.main-content').classList.add('p-0'); 
+             } else {
+                 profileSection.classList.remove('hidden');
+                 navBar.classList.remove('hidden');
+                 document.querySelector('.main-content').classList.remove('p-0');
+                 document.querySelector('.main-content').classList.add('p-4');
+             }
+             
+             if (pageId === 'home-page' || pageId === 'tasks-page') {
+                 updateBonusButtonStatus();
+             }
+        }
+        window.navigateTo = navigateTo;
+        
+        // Add event listeners for navigation links (অপরিবর্তিত)
+        document.querySelectorAll('.bottom-nav .nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = link.dataset.page;
+                if (pageId === 'tasks-page') {
+                     navigateTo('home-page');
+                } else {
+                     navigateTo(pageId);
+                }
+            });
+        });
+        
+        // Logic to show Monetag ad and add reward amount via Firebase. (অপরিবর্তিত)
+        function claimReward(type) {
+            if (type === 'ad') {
+                if (USER_DATA.ads_watched_today >= MAX_DAILY_ADS) {
+                    alert(`আজকের জন্য আপনার ${MAX_DAILY_ADS} টি বিজ্ঞাপন দেখার সীমা পূর্ণ হয়েছে। আগামীকাল আবার চেষ্টা করুন।`);
+                    return; 
+                }
+                
+                // ✅ Monetag Ad Call (Data Zone 10069141)
+                show_10069141().then(() => {
+                    
+                    const newAdsCount = USER_DATA.ads_watched_today + 1;
+                    const newBalance = USER_DATA.current_balance + REWARD_PER_AD;
+                    
+                    USER_DATA.ads_watched_today = newAdsCount;
+                    USER_DATA.current_balance = newBalance;
+                    
+                    updateFirebaseBalance(newBalance, newAdsCount);
+
+                    updateUserDataDisplay(); 
+                    updateAdStatus();
+                    
+                    alert(`বিজ্ঞাপন দেখা সম্পন্ন! আপনি ${REWARD_PER_AD.toFixed(2)} TK পেয়েছেন। আপনার নতুন ব্যালেন্স: ${newBalance.toFixed(2)} TK`);
+                    
+                }).catch((error) => {
+                    console.error("Ad showing failed or dismissed:", error);
+                    alert("দুঃখিত, বিজ্ঞাপনটি এই মুহূর্তে দেখানো সম্ভব হয়নি। আবার চেষ্টা করুন।");
+                });
+
+                return;
+            }
+             alert(`Task claimed: ${type}.`);
+        }
+        window.claimReward = claimReward;
+        
+        // Bonus task completion with Firebase update. (অপরিবর্তিত)
+        function claimBonus(source, rewardAmount, url) {
+             let claimedFlag;
+
+             if (source.includes('Telegram')) {
+                 claimedFlag = 'telegram_claimed';
+             } else if (source.includes('YouTube')) {
+                 claimedFlag = 'youtube_claimed';
+             } else {
+                 alert('Unknown bonus source.');
+                 return;
+             }
+
+             if (USER_DATA[claimedFlag]) {
+                 alert(`${source} এর বোনাস আপনি ইতিমধ্যেই একবার ক্লেইম করে ফেলেছেন।`);
+                 return;
+             }
+
+             const redirectConfirmed = confirm(`${source} টাস্কটি সম্পন্ন করার জন্য আপনাকে প্রথমে ${source}-এ যেতে হবে। আপনি কি এখন যেতে চান?`);
+             
+             if (redirectConfirmed) {
+                 window.open(url, '_blank'); 
+
+                 const taskCompleted = confirm(`আপনি কি সফলভাবে ${source}-এ জয়েন/সাবস্ক্রাইব করেছেন? হ্যাঁ করলে আপনার অ্যাকাউন্টে ${rewardAmount.toFixed(2)} TK যোগ করা হবে।`);
+                 
+                 if (taskCompleted) {
+                      const newBalance = USER_DATA.current_balance + rewardAmount;
+                      
+                      USER_DATA.current_balance = newBalance;
+                      USER_DATA[claimedFlag] = true; 
+                      
+                      updateFirebaseBalance(newBalance, USER_DATA.ads_watched_today, claimedFlag, true);
+
+                      updateUserDataDisplay(); 
+                      alert(`বোনাস সফলভাবে দাবি করা হয়েছে! আপনি ${rewardAmount.toFixed(2)} TK পেয়েছেন। আপনার নতুন ব্যালেন্স: ${newBalance.toFixed(2)} TK`);
+                      
+                 } else {
+                     alert(`টাস্ক সম্পন্ন না হলে বোনাস যোগ হবে না। টাস্কটি শেষ করে আবার চেষ্টা করুন।`);
+                 }
+             } else {
+                 alert(`আপনি ${source}-এ যেতে অস্বীকার করেছেন। টাস্কটি সম্পন্ন না হলে বোনাস যোগ হবে না।`);
+             }
+        }
+        window.claimBonus = claimBonus;
+        
+        // Remaining functions (শুধুমাত্র রেফারেল শর্ত মুছে ফেলা হয়েছে)
+        document.getElementById('copy-link-btn').addEventListener('click', () => {
+             navigator.clipboard.writeText('https://t.me/i_R_income_bot');
+             alert('Referral Link Copied!');
+        });
+        
+        document.getElementById('submit-request-btn').addEventListener('click', () => {
+             const amountInput = document.getElementById('amount');
+             // ✅ minAmount কে সরাসরি MIN_WITHDRAW_AMOUNT কনস্ট্যান্ট থেকে নেওয়া হলো
+             const minAmount = MIN_WITHDRAW_AMOUNT;
+             
+             const amount = parseFloat(amountInput.value);
+             
+             // ❌ রেফারেল শর্ত সম্পূর্ণ মুছে দেওয়া হলো
+             // const currentReferrals = USER_DATA.referrals; 
+             // const minReferrals = USER_DATA.min_referrals_required; 
+             // if (currentReferrals < minReferrals) {
+             //     alert(`উইথড্র করার জন্য আপনার কমপক্ষে ${minReferrals} টি রেফারেল প্রয়োজন। আপনার বর্তমান রেফারেল: ${currentReferrals}`);
+             //     return; 
+             // }
+             
+             // ✅ শুধুমাত্র মিনিমাম অ্যামাউন্ট শর্তটি রাখা হলো
+             if (isNaN(amount) || amount < minAmount) {
+                 alert(`উইথড্র করার জন্য সর্বনিম্ন ${minAmount.toFixed(2)} টাকা প্রয়োজন।`);
+                 return; 
+             }
+             
+             if (amount > USER_DATA.current_balance) {
+                 alert(`আপনার ব্যালেন্সে যথেষ্ট টাকা নেই। বর্তমান ব্যালেন্স: ${USER_DATA.current_balance.toFixed(2)} TK।`);
+                 return; 
+             }
+
+             navigateTo('activation-notice-page');
+        });
+        
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                navigator.clipboard.writeText(element.textContent.trim()).then(() => {
+                    alert('Number Copied: ' + element.textContent.trim());
+                }).catch(err => {
+                    console.error('Could not copy text: ', err);
+                });
+            }
+        }
+        window.copyToClipboard = copyToClipboard;
+        
+        document.getElementById('submit-payment-btn').addEventListener('click', () => {
+             alert('Payment Submission Logic goes here!');
+        });
+        
+    </script>
+</body>
+</html>
